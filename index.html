@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0066ff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ClassHub">
+    <title>ClassHub Beta - Schulverwaltungssystem</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%230066ff' width='192' height='192'/><text x='50%' y='50%' font-size='120' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='middle'>CH</text></svg>">
+</head>
+<body>
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-container">
+            <div class="login-header">
+                <h1>ClassHub <span style="color: #ffc107; font-size: 0.7em;">BETA</span></h1>
+                <p>Schulverwaltungssystem</p>
+            </div>
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="username">Benutzername</label>
+                    <input type="text" id="username" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Passwort</label>
+                    <input type="password" id="password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="login-btn">Anmelden</button>
+            </form>
+            <div id="loginError" class="error-message"></div>
+        </div>
+    </div>
+
+    <!-- REMEMBER ME MODAL -->
+    <div id="rememberModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h2>Angemeldet bleiben?</h2>
+            <p>Möchten Sie auf diesem Gerät angemeldet bleiben?</p>
+            <div class="modal-buttons">
+                <button id="rememberYes" class="btn-primary" onclick="rememberLogin(true)">Ja, angemeldet bleiben</button>
+                <button id="rememberNo" class="btn-secondary" onclick="rememberLogin(false)">Nein, abmelden</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD SCREEN -->
+    <div id="dashboardScreen" class="dashboard-screen" style="display: none;">
+        <!-- HEADER -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h2 id="userGreeting">Willkommen</h2>
+            </div>
+            <div class="header-right">
+                <button id="darkModeBtn" class="btn-icon">🌙</button>
+                <button id="logoutBtn" class="btn-secondary">Abmelden</button>
+            </div>
+        </header>
+
+        <!-- NAVIGATION -->
+        <nav class="dashboard-nav">
+            <button class="nav-item active" data-tab="dashboard">Dashboard</button>
+            <button class="nav-item" data-tab="homework">Hausaufgaben</button>
+            <button class="nav-item" data-tab="schedule">Stundenplan</button>
+            <button class="nav-item" data-tab="notes">Notizen</button>
+            <button class="nav-item" data-tab="illness">Krankschreibungen</button>
+            <button class="nav-item" data-tab="chat">Chat</button>
+            <button id="adminNav" class="nav-item" data-tab="admin" style="display: none;">Admin</button>
+        </nav>
+
+        <!-- MAIN CONTENT -->
+        <main class="dashboard-main">
+            <!-- DASHBOARD TAB -->
+            <section id="tab-dashboard" class="tab-section active">
+                <div class="dashboard-grid">
+                    <div class="panel">
+                        <div class="panel-header" onclick="togglePanel(this)">
+                            <h3>📚 Hausaufgaben</h3>
+                            <span class="panel-toggle">▼</span>
+                        </div>
+                        <div class="panel-body">
+                            <div id="dashboardHW"></div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-header" onclick="togglePanel(this)">
+                            <h3>📅 Stundenplan</h3>
+                            <span class="panel-toggle">▼</span>
+                        </div>
+                        <div class="panel-body">
+                            <div id="dashboardSchedule"></div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-header" onclick="togglePanel(this)">
+                            <h3>🤒 Krankschreibungen</h3>
+                            <span class="panel-toggle">▼</span>
+                        </div>
+                        <div class="panel-body">
+                            <div id="dashboardIllness"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HOMEWORK TAB -->
+            <section id="tab-homework" class="tab-section">
+                <div class="content-grid">
+                    <div class="panel">
+                        <div class="panel-header" onclick="togglePanel(this)">
+                            <h3>📚 Hausaufgaben</h3>
+                            <span class="panel-toggle">▼</span>
+                        </div>
+                        <div class="panel-body">
+                            <div id="hwList"></div>
+                        </div>
+                    </div>
+                    <div id="hwFormPanel" class="panel" style="display: none;">
+                        <div class="panel-header" onclick="togglePanel(this)">
+                            <h3>➕ Neue Hausaufgabe</h3>
+                            <span class="panel-toggle">▼</span>
+                        </div>
+                        <div class="panel-body">
+                            <form id="hwForm" onsubmit="addHomework(event)">
+                                <div class="form-group">
+                                    <label>Fach</label>
+                                    <input type="text" id="hw-subject" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Beschreibung</label>
+                                    <textarea id="hw-desc" required></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label>Fällig bis</label>
+                                    <input type="date" id="hw-due" required>
+                                </div>
+                                <button type="submit" class="btn-primary">Hinzufügen</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCHEDULE TAB -->
+            <section id="tab-schedule" class="tab-section">
+                <div class="content-grid">
+                    <div class="panel">
+                        <div class="panel-header" onclick="togglePanel(this)">
+                            <h3>📅 Stundenplan</h3>
+                            <span class="panel-toggle">▼</span>
+                        </div>
+                        <div class="panel-body">
+                            <div id="schedList"></div>
+                        </div>
+                    </div>
+                    <div id="schedFormPanel" class="panel" style="display: none;">
+                        <div class="panel-header" onclick="togglePanel(this)">
+                            <h3>➕ Neue Stunde</h3>
+                            <span class="panel-toggle">▼</span>
+                        </div>
+                        <div class="panel-body">
+                            <form id="schedForm" onsubmit="addSchedule(event)">
+                                <div class="form-group">
+                                    <label>Wochentag</label>
+                                    <select id="sch-day" required>
+                                        <option>Montag</option>
+                                        <option>Dienstag</option>
+                                        <option>Mittwoch</option>
+                                        <option>Donnerstag</option>
+                                        <option>Freitag</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Von (HH:MM)</label>
+                                    <input type="time" id="sch-timeStart" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Bis (HH:MM)</label>
+                                    <input type="time" id="sch-timeEnd" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Fach</label>
+                                    <input type="text" id="sch-subject" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Raum</label>
+                                    <input type="text" id="sch-room" required>
+                                </div>
+                                <button type="submit" class="btn-primary">Hinzufügen</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- NOTES TAB -->
+            <section id="tab-notes" class="tab-section">
+                <div class="content-grid">
+                    <div class="panel">
+                        <div class="panel-header" onclick="togglePanel(this)">
+                            <h3>📝 Notizen</h3>
+                            <span class="panel-toggle">▼</span>
+                        </div>
+                        <div class="panel-body">
+                            <div id="noteControls">
+                                <select id="noteOwner" style="display:none;" onchange="refreshNotes()"></select>
+                            </div>
+                            <textarea id="noteText" placeholder="Notiz..." style="width:100%;height:120px;margin-top:10px;"></textarea>
+                            <button onclick="saveNote()" class="btn-primary" style="margin-top:10px;">Speichern</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ILLNESS TAB -->
+            <section id="tab-illness" class="tab-section">
+                <div class="content-grid">
+                    <div class="panel">
+                        <div class="panel-header" onclick="togglePanel(this)">
+                            <h3>🤒 Krankschreibungen</h3>
+                            <span class="panel-toggle">▼</span>
+                        </div>
+                        <div class="panel-body">
+                            <div id="illList"></div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-header" onclick="togglePanel(this)">
+                            <h3>➕ Neue Meldung</h3>
+                            <span class="panel-toggle">▼</span>
+                        </div>
+                        <div class="panel-body">
+                            <form id="illForm" onsubmit="addIllness(event)">
+                                <div class="form-group">
+                                    <label>Name</label>
+                                    <input type="text" id="ill-name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Von</label>
+                                    <input type="date" id="ill-from" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Bis</label>
+                                    <input type="date" id="ill-to" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Grund</label>
+                                    <textarea id="ill-reason" required></textarea>
+                                </div>
+                                <button type="submit" class="btn-primary">Melden</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CHAT TAB -->
+            <section id="tab-chat" class="tab-section">
+                <div class="content-grid">
+                    <div class="panel">
+                        <div class="panel-header" onclick="togglePanel(this)">
+                            <h3>💬 Schüler-Chat</h3>
+                            <span class="panel-toggle">▼</span>
+                        </div>
+                        <div class="panel-body">
+                            <div id="studentMessages" class="chat-messages"></div>
+                            <div class="chat-input">
+                                <input type="text" id="studentInput" placeholder="Nachricht..." onkeypress="if(event.key==='Enter') sendStudentChat()">
+                                <button onclick="sendStudentChat()" class="btn-primary">Senden</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="teacherChatPanel" class="panel" style="display: none;">
+                        <div class="panel-header" onclick="togglePanel(this)">
+                            <h3>👨‍🏫 Lehrer-Chat</h3>
+                            <span class="panel-toggle">▼</span>
+                        </div>
+                        <div class="panel-body">
+                            <div id="teacherMessages" class="chat-messages"></div>
+                            <div class="chat-input">
+                                <input type="text" id="teacherInput" placeholder="Nachricht..." onkeypress="if(event.key==='Enter') sendTeacherChat()">
+                                <button onclick="sendTeacherChat()" class="btn-primary">Senden</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ADMIN TAB -->
+            <section id="tab-admin" class="tab-section">
+                <div class="content-grid">
+                    <div class="panel">
+                        <div class="panel-header" onclick="togglePanel(this)">
+                            <h3>👥 Benutzer verwalten</h3>
+                            <span class="panel-toggle">▼</span>
+                        </div>
+                        <div class="panel-body">
+                            <div id="userList"></div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-header" onclick="togglePanel(this)">
+                            <h3>➕ Neuen Benutzer erstellen</h3>
+                            <span class="panel-toggle">▼</span>
+                        </div>
+                        <div class="panel-body">
+                            <form id="userForm" onsubmit="addUser(event)">
+                                <div class="form-group">
+                                    <label>Benutzername</label>
+                                    <input type="text" id="new-user" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Passwort</label>
+                                    <input type="password" id="new-pass" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Rolle</label>
+                                    <select id="new-role" required>
+                                        <option value="student">Schüler</option>
+                                        <option value="teacher">Lehrer</option>
+                                        <option value="dev">DEV</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn-primary">Erstellen</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
