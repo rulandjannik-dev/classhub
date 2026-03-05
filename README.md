@@ -1,0 +1,2 @@
+# classhub
+schulverwaltungapp
